@@ -1,0 +1,252 @@
+services:
+  # Service Discovery (You will build this Spring app soon)
+  # We'll add the databases first
+  
+  identity-service:
+    build:
+      context: .
+      dockerfile: ./identity-service/Dockerfile
+    container_name: identity-service
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/identity_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=<USERNAME>
+      - SPRING_DATASOURCE_PASSWORD=<PASSWORD>
+      - JWT_SECRET=<JWT_SECRET>
+      - GOOGLE_CLIENT_ID=<GOOGLE_CLIENT_ID>
+      - GOOGLE_CLIENT_SECRET=<GOOGLE_CLIENT_SECRET>
+    depends_on:
+      - eureka-server
+      - mysql
+    networks:
+      - default
+
+  search-service:
+    build:
+      context: .                          # Points to 'root'
+      dockerfile: ./search-service/Dockerfile
+    container_name: search-service
+    ports:
+      - "8084:8084" # Assuming search-service runs on 8084
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=<USERNAME>
+      - SPRING_RABBITMQ_PASSWORD=<PASSWORD>
+      - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
+      - SPRING_DATA_ELASTICSEARCH_CLUSTER_NODES=elasticsearch:9200
+    depends_on:
+      rabbitmq:
+        condition: service_started
+      elasticsearch:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    networks:
+      - default
+    develop:
+      watch:
+        - path: ./search-service/target/search-service-0.0.1-SNAPSHOT.jar
+          target: /app.jar
+          action: sync+restart
+
+  snapshot-service:
+    build:
+      context: .
+      dockerfile: ./snapshot-service/Dockerfile
+    container_name: snapshot-service
+    ports:
+      - "8086:8086"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=<USERNAME>
+      - SPRING_RABBITMQ_PASSWORD=<PASSWORD>
+    depends_on:
+      - eureka-server
+      - rabbitmq
+      - coordinator-service
+    networks:
+      - default
+    develop:
+      watch:
+        - path: ./snapshot-service/target/snapshot-service-0.0.1-SNAPSHOT.jar
+          target: /app/app.jar
+          action: sync+restart
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ./api-gateway/Dockerfile
+    container_name: api-gateway
+    ports:
+      - "9090:9090"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - JWT_SECRET=<JWT_SECRET>
+    depends_on:
+      - eureka-server
+      - coordinator-service
+      - search-service
+    networks:
+      - default
+    develop:
+      watch:
+        - path: ./api-gateway/target/api-gateway-0.0.1-SNAPSHOT.jar
+          target: /app.jar
+          action: sync+restart
+  coordinator-service:
+    # build: ./coordinator-service
+    build:
+      context: .   # This points to the ROOT folder
+      dockerfile: ./coordinator-service/Dockerfile # Path to the file
+    container_name: coordinator-service
+    ports:
+      - "8080:8080" # Access the API from your Mac at localhost:8080
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/s3_metadata
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/s3_chunks
+    depends_on:
+      - eureka-server
+      - mysql
+      - mongodb
+      - rabbitmq
+    networks:
+      - default
+    develop:
+      watch:
+        - path: ./coordinator-service/target/coordinator-service-0.0.1-SNAPSHOT.jar
+          target: /app.jar # Matches the COPY destination in Dockerfile
+          action: sync+restart
+
+
+  eureka-server:
+    build: ./eureka-server 
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - default
+  mysql:
+    image: mysql:8.0
+    container_name: s3-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: <PASSWORD>
+      MYSQL_DATABASE: s3_metadata
+    ports:
+      - "3306:3306"
+
+  mongodb:
+    image: mongo:latest
+    container_name: s3-mongodb
+    ports:
+      - "27017:27017"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.3
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      # THE MAGIC FIX: Disable SVE and memory mapping bugs for Silicon Mac
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m -XX:UseSVE=0 -Djdk.util.zip.disableMemoryMap=true"
+    ports:
+      - "9200:9200"
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -vq '\"status\":\"red\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.2.3
+    container_name: s3-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - I18N_LOCALE=en
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - default
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: s3-rabbitmq
+    ports:
+      - "5672:5672"   # RabbitMQ Port
+      - "15672:15672" # Management UI Port
+    environment:
+      RABBITMQ_DEFAULT_USER: <USERNAME>
+      RABBITMQ_DEFAULT_PASS: <PASSWORD>
+
+
+
+  storage-node-1:
+    build: ./storage-node-service
+    container_name: storage-node-1
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+      - NODE_ID=node-1
+      - STORAGE_PATH=/data/chunks
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    volumes:
+      - ./data/node1:/data/chunks
+    develop:
+      watch:
+        - path: ./storage-node-service/target/*.jar
+          action: rebuild
+
+  storage-node-2:
+    build: ./storage-node-service
+    container_name: storage-node-2
+    ports:
+      - "8082:8082"
+    environment:
+      - PORT=8082
+      - NODE_ID=node-2
+      - STORAGE_PATH=/data/chunks
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    volumes:
+      - ./data/node2:/data/chunks
+    develop:
+      watch:
+        - path: ./storage-node-service/target/*.jar
+          action: rebuild
+
+  storage-node-3:
+    build: ./storage-node-service
+    container_name: storage-node-3
+    ports:
+      - "8083:8083"
+    environment:
+      - PORT=8083
+      - NODE_ID=node-3
+      - STORAGE_PATH=/data/chunks
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    volumes:
+      - ./data/node3:/data/chunks
+    develop:
+      watch:
+        - path: ./storage-node-service/target/*.jar
+          action: rebuild
+networks:
+  default:
+    name: s3-network
