@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+target/
+dist/
+build/
+*.jar
+*.class
+
+# Environment files
+.env
+.env-local
+.env-local*
+.env.*
+*.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local config
+application-local.yaml
+application-local.properties
+
+docker-compose-local.yaml

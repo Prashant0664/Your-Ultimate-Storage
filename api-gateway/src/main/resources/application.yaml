@@ -1,0 +1,117 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # CORS Configuration
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+              - "http://localhost:5174"
+              - "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+            maxAge: 3600
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      routes:
+        - id: identity-service
+          uri: lb://identity-service
+          predicates:
+            - Path=/auth/**
+
+        # PUBLIC routes (optional authentication - extracts user if logged in)
+        - id: search-service-public
+          uri: lb://search-service
+          predicates:
+            - Path=/api/v1/search/public/**
+          filters:
+            - AuthenticationFilter=true
+          # Optional auth: extracts user email if token present, proceeds without if not
+
+        - id: coordinator-service-public
+          uri: lb://coordinator-service
+          predicates:
+            - Path=/api/v1/files/public
+          filters:
+            - AuthenticationFilter=true
+          # Optional auth: for likedByCurrentUser status
+
+        - id: coordinator-service-public-paginated
+          uri: lb://coordinator-service
+          predicates:
+            - Path=/api/v1/files/public/paginated
+          filters:
+            - AuthenticationFilter=true
+          # Optional auth: for likedByCurrentUser status
+
+        - id: coordinator-service-public-search
+          uri: lb://coordinator-service
+          predicates:
+            - Path=/api/v1/files/public/search
+          filters:
+            - AuthenticationFilter=true
+          # Optional auth: for likedByCurrentUser status
+
+        - id: coordinator-service-public-filtered
+          uri: lb://coordinator-service
+          predicates:
+            - Path=/api/v1/files/public/filtered
+          filters:
+            - AuthenticationFilter=true
+          # Optional auth: for likedByCurrentUser status with filters
+
+        # Thumbnail route - allows optional authentication
+        # The controller handles authorization (public files accessible without auth)
+        - id: coordinator-service-thumbnails
+          uri: lb://coordinator-service
+          predicates:
+            - Path=/api/v1/files/thumbnail/**
+          filters:
+            - AuthenticationFilter=true
+
+        # PROTECTED routes (authentication required)
+        - id: coordinator-service
+          uri: lb://coordinator-service
+          predicates:
+            - Path=/api/v1/files/**
+          filters:
+            - AuthenticationFilter
+
+        - id: search-service
+          uri: lb://search-service
+          predicates:
+            - Path=/api/v1/search/**
+          filters:
+            - AuthenticationFilter
+
+eureka:
+  client:
+    service-url:
+      # Use service name 'eureka-server' instead of localhost
+      defaultZone: http://eureka-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET:your_very_long_and_very_secure_secret_key_here_at_least_256_bits}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.project.api_gateway: DEBUG

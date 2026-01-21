@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: snapshot-service-test
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+      - org.springframework.cloud.netflix.eureka.EurekaClientAutoConfiguration
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: false
+
+eureka:
+  client:
+    enabled: false
+
+snapshot:
+  queue:
+    name: snapshot.generation.queue
+  exchange:
+    name: file.events.exchange
+  routing-key:
+    upload: file.upload.#
+  dlx:
+    exchange: snapshot.dlx.exchange
+    queue: snapshot.retry.queue
+    routing-key: snapshot.retry
+  processing:
+    timeout-seconds: 60
+    max-file-size-mb: 100
+  thumbnail:
+    width: 200
+    height: 200
+    quality: 0.85
+    format: jpeg
+
+content-types:
+  images:
+    - image/jpeg
+    - image/png
+    - image/gif
+    - image/webp
+  documents:
+    - application/pdf
+  videos:
+    - video/mp4
+    - video/quicktime
+  skip:
+    - application/zip
+    - application/octet-stream
+
+logging:
+  level:
+    root: WARN
+    com.project.snapshot_service: DEBUG

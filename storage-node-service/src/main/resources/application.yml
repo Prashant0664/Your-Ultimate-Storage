@@ -1,0 +1,28 @@
+server:
+  port: ${PORT:8085} # Default to 8081, but can be overridden
+
+spring:
+  application:
+    name: storage-node-service
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 15MB
+
+# Custom property for where chunks are saved
+storage:
+  path: ${STORAGE_PATH:./node-data/chunks}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    # This is the magic line
+    prefer-ip-address: true
+    # This helps identify the node in the dashboard
+    instance-id: ${spring.cloud.client.ip-address}:${server.port}
+    # This metadata allows the Master Node to make intelligent decisions later
+    metadata-map:
+      nodeId: ${NODE_ID:node-1}
+      storagePath: ${storage.path}
