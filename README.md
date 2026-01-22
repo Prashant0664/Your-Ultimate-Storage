@@ -14,27 +14,21 @@ A production-grade, distributed file storage system inspired by Amazon S3 and Go
 ## Demo Video
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=YOUR_VIDEO_ID"> //todo
-    <img src="docs/screenshots/video-thumbnail.png" alt="Watch the Technical Demo Video" width="600">
-  </a>
+
+https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
+
+
 </p>
 
-<p align="center">
-  <strong>▶️ <a href="https://www.youtube.com/watch?v=YOUR_VIDEO_ID">Watch the Full Technical Demo Video</a></strong>
-</p>
 
 ---
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/grid-view.png" alt="Grid View - Discovery Page" width="45%">
-  <img src="docs/screenshots/upload-modal.png" alt="Upload Modal with Tags" width="45%">
-</p>
+  <img width="1726" height="904" alt="Screenshot 2026-01-22 at 11 42 08 AM" src="https://github.com/user-attachments/assets/08eda2e0-176c-4de4-81c9-7a1dff320ffb" />
+<img width="1724" height="897" alt="Screenshot 2026-01-22 at 11 40 26 AM" src="https://github.com/user-attachments/assets/06042b96-5a04-457f-8573-8211fe07c1f2" />
 
-<p align="center">
-  <img src="docs/screenshots/my-files.png" alt="My Files - List View" width="45%">
-  <img src="docs/screenshots/search-results.png" alt="Search Results" width="45%">
 </p>
 
 ---
