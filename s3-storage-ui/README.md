@@ -62,24 +62,23 @@ The application supports both public and private file sharing, making it perfect
 ## Screenshots
 
 ### Home Page - Public Files Discovery
-![Home Page](screenshots/home-page.png)
+<img width="1724" height="897" alt="Screenshot 2026-01-22 at 11 40 26 AM" src="https://github.com/user-attachments/assets/8b17d04f-b627-4cdc-9b3e-09eb11643a6f" />
 
-### File Upload Modal
-![Upload Modal](screenshots/upload-modal.png)
 
 ### File Detail View
-![File Detail](screenshots/file-detail.png)
+<img width="1726" height="895" alt="Screenshot 2026-01-22 at 11 41 38 AM" src="https://github.com/user-attachments/assets/7d42d935-d5e0-48d4-a339-41f3c7ce3b13" />
 
 ### My Files - Personal Dashboard
-![My Files](screenshots/my-files.png)
+<img width="1727" height="914" alt="Screenshot 2026-01-22 at 11 40 15 AM" src="https://github.com/user-attachments/assets/fd42fbf2-971e-4d7d-a1a5-a7225b49e210" />
 
-### Search by Tags
-![Tag Search](screenshots/tag-search.png)
+
+### Login Page
+<img width="1726" height="904" alt="Screenshot 2026-01-22 at 11 42 08 AM" src="https://github.com/user-attachments/assets/67756f6c-66d5-4458-bf33-6c800ca2e378" />
+
 
 ### Profile Page
-![Profile](screenshots/profile.png)
+<img width="1724" height="913" alt="Screenshot 2026-01-22 at 11 41 55 AM" src="https://github.com/user-attachments/assets/87703098-e0d8-4764-85d5-8f00dc525348" />
 
-> **Note**: To add screenshots, create a `screenshots/` folder in the project root and add your images there.
 
 ---
 
