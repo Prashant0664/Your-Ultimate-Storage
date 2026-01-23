@@ -129,14 +129,14 @@ https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                              CLIENTS                                         │
-│                    (React UI / Mobile App / CLI)                             │
+│                              CLIENTS                                        │
+│                    (React UI / Mobile App / CLI)                            │
 └─────────────────────────────────────────────────────────────────────────────┘
                                       │
                                       ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                           API GATEWAY (:9090)                                │
-│                    JWT Validation │ Rate Limiting │ Routing                  │
+│                           API GATEWAY (:9090)                               │
+│                    JWT Validation │ Rate Limiting │ Routing                 │
 └─────────────────────────────────────────────────────────────────────────────┘
                                       │
            ┌──────────────────────────┼──────────────────────────┐
@@ -161,9 +161,9 @@ https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
            │                          │                          │
            ▼                          ▼                          ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                           MESSAGE BROKER                                     │
-│                         RabbitMQ (:5672)                                     │
-│            file.upload.queue │ file.tag.update │ thumbnail.queue             │
+│                           MESSAGE BROKER                                    │
+│                         RabbitMQ (:5672)                                    │
+│            file.upload.queue │ file.tag.update │ thumbnail.queue            │
 └─────────────────────────────────────────────────────────────────────────────┘
                                       │
            ┌──────────────────────────┼──────────────────────────┐
@@ -177,7 +177,7 @@ https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
 └─────────────────────┘   └─────────────────────┘   └─────────────────────┘
                                       │
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                            DATA STORES                                       │
+│                            DATA STORES                                      │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
 │  │    MySQL     │  │   MongoDB    │  │Elasticsearch │  │   Eureka     │     │
 │  │   (:3306)    │  │   (:27017)   │  │   (:9200)    │  │   (:8761)    │     │
@@ -266,7 +266,7 @@ https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                     DEDUPLICATION FLOW                                    │
+│                     DEDUPLICATION FLOW                                   │
 │                                                                          │
 │  User A uploads "report.pdf"              User B uploads same file       │
 │         │                                          │                     │
@@ -297,15 +297,15 @@ https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
 │         │                                          │                     │
 │         ▼                                          ▼                     │
 │  ┌─────────────────────────────────────────────────────────────────┐     │
-│  │                    CHUNK REGISTRY (MongoDB)                      │     │
-│  │  {                                                               │     │
+│  │                    CHUNK REGISTRY (MongoDB)                     │     │
+│  │  {                                                              │     │
 │  │    "_id": "abc123...",                                          │     │
 │  │    "referencingFileIds": ["file-A", "file-B"],  ← Both files!   │     │
 │  │    "nodeIds": ["node-1", "node-2"]                              │     │
-│  │  }                                                               │     │
+│  │  }                                                              │     │
 │  └─────────────────────────────────────────────────────────────────┘     │
 │                                                                          │
-│  RESULT: 2 files, 1 physical copy. Storage saved: 50%                   │
+│  RESULT: 2 files, 1 physical copy. Storage saved: 50%                    │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -324,28 +324,28 @@ https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
 │                     JWT AUTHENTICATION FLOW                              │
 │                                                                          │
 │  1. USER LOGIN                                                           │
-│     ┌────────┐      Google OAuth      ┌─────────────────┐               │
-│     │ Client │ ───────────────────────│ Identity Service │               │
-│     └────────┘                        └─────────────────┘               │
+│     ┌────────┐      Google OAuth      ┌─────────────────┐                │
+│     │ Client │ ───────────────────────│ Identity Service│                │
+│     └────────┘                        └─────────────────┘                │
 │                                               │                          │
 │                                     Sign JWT with SECRET                 │
 │                                               │                          │
 │                                               ▼                          │
-│     ┌────────────────────────────────────────────────────────┐          │
-│     │ JWT Token:                                              │          │
-│     │ {                                                       │          │
-│     │   "sub": "user@gmail.com",                             │          │
-│     │   "role": "ROLE_USER",                                 │          │
-│     │   "iat": 1705312000,                                   │          │
-│     │   "exp": 1705398400                                    │          │
-│     │ }                                                       │          │
-│     │ Signed with: HS256 + JWT_SECRET                        │          │
-│     └────────────────────────────────────────────────────────┘          │
+│     ┌────────────────────────────────────────────────────────┐           │
+│     │ JWT Token:                                             │           │
+│     │ {                                                      │           │
+│     │   "sub": "user@gmail.com",                             │           │
+│     │   "role": "ROLE_USER",                                 │           │
+│     │   "iat": 1705312000,                                   │           │
+│     │   "exp": 1705398400                                    │           │
+│     │ }                                                      │           │
+│     │ Signed with: HS256 + JWT_SECRET                        │           │
+│     └────────────────────────────────────────────────────────┘           │
 │                                                                          │
 │  2. API REQUEST                                                          │
-│     ┌────────┐   Authorization: Bearer <token>   ┌─────────────┐        │
-│     │ Client │ ──────────────────────────────────│ API Gateway │        │
-│     └────────┘                                   └─────────────┘        │
+│     ┌────────┐   Authorization: Bearer <token>   ┌─────────────┐         │
+│     │ Client │ ──────────────────────────────────│ API Gateway │         │
+│     └────────┘                                   └─────────────┘         │
 │                                                         │                │
 │                                         Verify JWT with SAME SECRET      │
 │                                                         │                │
@@ -358,14 +358,14 @@ https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
 │                                          Add X-User-Email header         │
 │                                                         │                │
 │                                                         ▼                │
-│     ┌─────────────────────────────────────────────────────────────┐     │
-│     │ Downstream Service receives:                                 │     │
-│     │ Headers:                                                     │     │
-│     │   X-User-Email: user@gmail.com                              │     │
-│     │   Authorization: Bearer <token>                              │     │
-│     └─────────────────────────────────────────────────────────────┘     │
+│     ┌─────────────────────────────────────────────────────────────┐      │
+│     │ Downstream Service receives:                                │      │
+│     │ Headers:                                                    │      │
+│     │   X-User-Email: user@gmail.com                              │      │
+│     │   Authorization: Bearer <token>                             │      │
+│     └─────────────────────────────────────────────────────────────┘      │
 │                                                                          │
-│  KEY: API Gateway and Identity Service share the same JWT_SECRET        │
+│  KEY: API Gateway and Identity Service share the same JWT_SECRET         │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -384,31 +384,31 @@ https://github.com/user-attachments/assets/7ee2f651-f54f-4c98-b9d5-6bff8d46af16
 │                     FAULT TOLERANCE FLOW                                 │
 │                                                                          │
 │  NORMAL STATE:                                                           │
-│     Chunk "abc123" stored on: [node-1, node-2]                          │
+│     Chunk "abc123" stored on: [node-1, node-2]                           │
 │                                                                          │
 │  NODE-1 FAILS:                                                           │
-│     ┌─────────┐         ┌─────────┐         ┌─────────┐                 │
-│     │ Node-1  │   ✗     │ Node-2  │   ✓     │ Node-3  │                 │
-│     │ OFFLINE │         │ HEALTHY │         │ HEALTHY │                 │
-│     └─────────┘         └─────────┘         └─────────┘                 │
+│     ┌─────────┐         ┌─────────┐         ┌─────────┐                  │
+│     │ Node-1  │   ✗     │ Node-2  │   ✓     │ Node-3  │                  │
+│     │ OFFLINE │         │ HEALTHY │         │ HEALTHY │                  │
+│     └─────────┘         └─────────┘         └─────────┘                  │
 │                                                                          │
 │  DOWNLOAD REQUEST:                                                       │
-│     1. Coordinator fetches chunk map: ["node-1", "node-2"]              │
-│     2. Query Eureka for node-1 → NOT FOUND                              │
-│     3. Query Eureka for node-2 → FOUND, healthy                         │
-│     4. Download chunk from node-2 → SUCCESS                             │
+│     1. Coordinator fetches chunk map: ["node-1", "node-2"]               │
+│     2. Query Eureka for node-1 → NOT FOUND                               │
+│     3. Query Eureka for node-2 → FOUND, healthy                          │
+│     4. Download chunk from node-2 → SUCCESS                              │
 │                                                                          │
 │  SELF-HEALING (Background):                                              │
-│     1. Monitor detects node-1 offline                                   │
-│     2. For each chunk on node-1:                                        │
-│        - If replica count < desired (2)                                 │
-│        - Replicate to new node (node-3)                                 │
-│     3. Update ChunkRegistry: ["node-2", "node-3"]                       │
+│     1. Monitor detects node-1 offline                                    │
+│     2. For each chunk on node-1:                                         │
+│        - If replica count < desired (2)                                  │
+│        - Replicate to new node (node-3)                                  │
+│     3. Update ChunkRegistry: ["node-2", "node-3"]                        │
 │                                                                          │
 │  NODE-1 RECOVERS:                                                        │
-│     - Re-registers with Eureka                                          │
-│     - Old chunks still valid (content-addressed)                        │
-│     - Participates in new uploads                                       │
+│     - Re-registers with Eureka                                           │
+│     - Old chunks still valid (content-addressed)                         │
+│     - Participates in new uploads                                        │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
